@@ -4,6 +4,10 @@ import helmet from 'helmet';
 import { env } from './config/env';
 import { prisma } from './db/prisma';
 import { createAuthRouter } from './features/auth/auth.routes';
+import {
+  createBookingsRouter,
+  createEventBookingRouter,
+} from './features/bookings/bookings.routes';
 import { createEventsRouter } from './features/events/events.routes';
 import { errorHandler } from './shared/errors';
 
@@ -24,7 +28,9 @@ export function createApp() {
   });
 
   app.use('/api/auth', createAuthRouter());
+  app.use('/api/events', createEventBookingRouter());
   app.use('/api/events', createEventsRouter());
+  app.use('/api/bookings', createBookingsRouter());
 
   app.use((_req, res) => {
     res.status(404).json({
