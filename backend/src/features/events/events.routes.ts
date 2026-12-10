@@ -9,6 +9,7 @@ export function createEventsRouter(): Router {
   router.use(authenticate);
 
   router.get('/', controller.listUpcoming);
+  router.get('/search', controller.search);
   router.post('/', requireAdmin, controller.create);
 
   return router;

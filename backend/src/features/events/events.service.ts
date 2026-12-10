@@ -1,7 +1,11 @@
 import { Prisma, type Event } from '@prisma/client';
 import { AppError } from '../../shared/errors';
 import { EventsRepository } from './events.repository';
-import type { CreateEventInput } from './events.validation';
+import {
+  parseSearchDate,
+  type CreateEventInput,
+  type SearchEventsQuery,
+} from './events.validation';
 
 export function normalizeEventCode(code: string): string {
   return code.trim().toUpperCase();
@@ -47,5 +51,21 @@ export class EventsService {
 
   async listUpcoming(): Promise<Event[]> {
     return this.eventsRepo.findUpcoming(this.nowFn());
+  }
+
+  async searchEvents(query: SearchEventsQuery): Promise<Event[]> {
+    const dateFrom = query.dateFrom ? parseSearchDate(query.dateFrom, false) ?? undefined : undefined;
+    const dateTo = query.dateTo ? parseSearchDate(query.dateTo, true) ?? undefined : undefined;
+
+    return this.eventsRepo.searchUpcoming({
+      now: this.nowFn(),
+      name: query.name,
+      venue: query.venue,
+      category: query.category,
+      dateFrom,
+      dateTo,
+      minPrice: query.minPrice,
+      maxPrice: query.maxPrice,
+    });
   }
 }

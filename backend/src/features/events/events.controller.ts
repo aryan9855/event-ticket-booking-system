@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import { EventsService } from './events.service';
-import { createEventSchema } from './events.validation';
+import { createEventSchema, searchEventsQuerySchema } from './events.validation';
 
 export class EventsController {
   constructor(private readonly eventsService = new EventsService()) {}
@@ -18,6 +18,16 @@ export class EventsController {
   listUpcoming = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const events = await this.eventsService.listUpcoming();
+      res.status(200).json({ events });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  search = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const query = searchEventsQuerySchema.parse(req.query);
+      const events = await this.eventsService.searchEvents(query);
       res.status(200).json({ events });
     } catch (err) {
       next(err);

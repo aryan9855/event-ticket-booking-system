@@ -1,4 +1,4 @@
-import type { Category, Event } from '@prisma/client';
+import type { Category, Event, Prisma } from '@prisma/client';
 import { prisma } from '../../db/prisma';
 
 export interface CreateEventData {
@@ -9,6 +9,17 @@ export interface CreateEventData {
   dateTime: Date;
   ticketPricePaise: number;
   seatsAvailable: number;
+}
+
+export interface SearchEventsFilter {
+  now: Date;
+  name?: string;
+  venue?: string;
+  category?: Category;
+  dateFrom?: Date;
+  dateTo?: Date;
+  minPrice?: number;
+  maxPrice?: number;
 }
 
 export class EventsRepository {
@@ -23,6 +34,37 @@ export class EventsRepository {
   async findUpcoming(now: Date): Promise<Event[]> {
     return prisma.event.findMany({
       where: { dateTime: { gt: now } },
+      orderBy: { dateTime: 'asc' },
+    });
+  }
+
+  async searchUpcoming(filter: SearchEventsFilter): Promise<Event[]> {
+    const conditions: Prisma.EventWhereInput[] = [{ dateTime: { gt: filter.now } }];
+
+    if (filter.name) {
+      conditions.push({ name: { contains: filter.name, mode: 'insensitive' } });
+    }
+    if (filter.venue) {
+      conditions.push({ venue: { contains: filter.venue, mode: 'insensitive' } });
+    }
+    if (filter.category) {
+      conditions.push({ category: filter.category });
+    }
+    if (filter.dateFrom) {
+      conditions.push({ dateTime: { gte: filter.dateFrom } });
+    }
+    if (filter.dateTo) {
+      conditions.push({ dateTime: { lte: filter.dateTo } });
+    }
+    if (filter.minPrice !== undefined) {
+      conditions.push({ ticketPricePaise: { gte: filter.minPrice } });
+    }
+    if (filter.maxPrice !== undefined) {
+      conditions.push({ ticketPricePaise: { lte: filter.maxPrice } });
+    }
+
+    return prisma.event.findMany({
+      where: { AND: conditions },
       orderBy: { dateTime: 'asc' },
     });
   }
