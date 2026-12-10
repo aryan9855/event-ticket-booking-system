@@ -205,4 +205,73 @@ describe('AdminPage', () => {
       expect(screen.getByText(/45 seats/i)).toBeInTheDocument();
     });
   });
+
+  it('edits and deletes an event', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          events: [
+            {
+              id: 'e1',
+              eventCode: 'EVT-1',
+              name: 'Old Event',
+              venue: 'Old Venue',
+              category: 'CONCERT',
+              dateTime: futureIso,
+              ticketPricePaise: 50000,
+              seatsAvailable: 20,
+            },
+          ],
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          event: {
+            id: 'e1',
+            eventCode: 'EVT-1',
+            name: 'Renamed Event',
+            venue: 'Old Venue',
+            category: 'CONCERT',
+            dateTime: futureIso,
+            ticketPricePaise: 50000,
+            seatsAvailable: 20,
+          },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 204,
+      });
+
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <AdminPage />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('Old Event')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /edit/i }));
+    const editName = await screen.findByLabelText(/^name$/i);
+    await user.clear(editName);
+    await user.type(editName, 'Renamed Event');
+    await user.click(screen.getByRole('button', { name: /save changes/i }));
+
+    expect(await screen.findByText('Renamed Event')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /delete/i }));
+    await waitFor(() => {
+      expect(screen.queryByText('Renamed Event')).not.toBeInTheDocument();
+    });
+  });
 });

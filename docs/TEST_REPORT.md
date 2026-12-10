@@ -21,10 +21,10 @@
 
 ## Frontend (Vitest + React Testing Library)
 - **Test Files:** 3 passed, 3 total
-- **Tests:** 9 passed, 9 total
+- **Tests:** 10 passed, 10 total
 
 | Suite | Scope | Tests |
 | :--- | :--- | :--- |
 | `src/test/auth.test.tsx` | Login, register, token storage, error alerts | 3 |
 | `src/test/events.test.tsx` | Loading/empty/error states, search, disabled states, booking modal | 4 |
-| `src/test/bookings-admin.test.tsx` | My Bookings, cancel button visibility, Admin create & add-seats | 2 |
+| `src/test/bookings-admin.test.tsx` | My Bookings, cancel button visibility, Admin create, edit, delete & add-seats | 3 |
