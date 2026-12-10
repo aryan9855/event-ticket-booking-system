@@ -94,3 +94,24 @@ export const searchEventsQuerySchema = z
   });
 
 export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;
+
+export const uuidParamSchema = z.string().uuid('Invalid event ID');
+
+export const updateEventSchema = z
+  .object({
+    eventCode: z.string().trim().min(1).max(64).optional(),
+    name: z.string().trim().min(1).max(200).optional(),
+    venue: z.string().trim().min(1).max(200).optional(),
+    category: categoryEnum.optional(),
+    dateTime: z.string().datetime({ offset: true, message: 'Valid ISO-8601 dateTime is required' }).optional(),
+    ticketPricePaise: z.number().int().min(0).max(MAX_PRICE_PAISE).optional(),
+  })
+  .strict();
+
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
+export const addSeatsSchema = z.object({
+  seats: z.number().int().min(1, 'Seats must be at least 1').max(MAX_SEATS),
+});
+
+export type AddSeatsInput = z.infer<typeof addSeatsSchema>;

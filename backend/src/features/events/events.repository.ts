@@ -68,4 +68,27 @@ export class EventsRepository {
       orderBy: { dateTime: 'asc' },
     });
   }
+
+  async findById(id: string): Promise<Event | null> {
+    return prisma.event.findUnique({ where: { id } });
+  }
+
+  async updateById(id: string, data: Partial<CreateEventData>): Promise<Event> {
+    return prisma.event.update({ where: { id }, data });
+  }
+
+  async countBookings(eventId: string): Promise<number> {
+    return prisma.booking.count({ where: { eventId } });
+  }
+
+  async deleteById(id: string): Promise<void> {
+    await prisma.event.delete({ where: { id } });
+  }
+
+  async addSeats(id: string, seats: number): Promise<Event> {
+    return prisma.event.update({
+      where: { id },
+      data: { seatsAvailable: { increment: seats } },
+    });
+  }
 }
