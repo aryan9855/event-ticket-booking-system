@@ -8,7 +8,7 @@ interface BookModalProps {
   event: EventItem;
   token: string;
   onClose: () => void;
-  onBooked: (eventId: string, tickets: number) => void;
+  onBooked: (eventId: string, tickets: number, booking: BookingItem) => void;
 }
 
 export function BookModal({ event, token, onClose, onBooked }: BookModalProps) {
@@ -23,12 +23,12 @@ export function BookModal({ event, token, onClose, onBooked }: BookModalProps) {
     setError(null);
     setSubmitting(true);
     try {
-      await apiRequest<{ booking: BookingItem }>(`/events/${event.id}/book`, {
+      const data = await apiRequest<{ booking: BookingItem }>(`/events/${event.id}/book`, {
         method: 'POST',
         token,
         body: JSON.stringify({ tickets }),
       });
-      onBooked(event.id, tickets);
+      onBooked(event.id, tickets, data.booking);
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Booking failed');
     } finally {

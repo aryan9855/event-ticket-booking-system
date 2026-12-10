@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { ArrowRight, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Search, SlidersHorizontal } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ApiClientError, apiRequest } from '../api/client';
 import { BookModal } from '../components/BookModal';
 import { EventCard } from '../components/EventCard';
 import { useAuth } from '../context/AuthContext';
-import type { EventCategory, EventItem } from '../types';
-import { formatPaise } from '../utils/format';
+import type { BookingItem, EventCategory, EventItem } from '../types';
+import { formatDateTime, formatPaise } from '../utils/format';
 
 const CATEGORIES: EventCategory[] = ['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE', 'OTHER'];
 
@@ -16,7 +16,10 @@ export function EventsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [confirmedBooking, setConfirmedBooking] = useState<{
+    event: EventItem;
+    booking: BookingItem;
+  } | null>(null);
 
   const [name, setName] = useState('');
   const [venue, setVenue] = useState('');
@@ -97,14 +100,17 @@ export function EventsPage() {
     void fetchAllEvents();
   }
 
-  function handleBooked(eventId: string, tickets: number) {
+  function handleBooked(eventId: string, tickets: number, booking: BookingItem) {
+    const bookedEvent = events.find((ev) => ev.id === eventId) ?? selectedEvent;
     setEvents((prev) =>
       prev.map((ev) =>
         ev.id === eventId ? { ...ev, seatsAvailable: ev.seatsAvailable - tickets } : ev,
       ),
     );
     setSelectedEvent(null);
-    setSuccessMessage(`Booking confirmed for ${tickets} ticket${tickets > 1 ? 's' : ''}!`);
+    if (bookedEvent) {
+      setConfirmedBooking({ event: bookedEvent, booking });
+    }
   }
 
   const totalSeats = events.reduce((sum, ev) => sum + ev.seatsAvailable, 0);
@@ -196,22 +202,6 @@ export function EventsPage() {
           <span className="text-xs text-slate-400">Lowest pass price</span>
         </div>
       </div>
-
-      {successMessage && (
-        <div
-          role="status"
-          className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-[#0D6E4E]"
-        >
-          <span>{successMessage}</span>
-          <button
-            type="button"
-            onClick={() => setSuccessMessage(null)}
-            className="text-xs font-semibold underline"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
 
       {/* Search & Filters */}
       <form
@@ -409,6 +399,74 @@ export function EventsPage() {
           onClose={() => setSelectedEvent(null)}
           onBooked={handleBooked}
         />
+      )}
+
+      {confirmedBooking && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="booking-confirmed-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xl">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-[#0D6E4E]">
+              <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
+            </div>
+            <h2 id="booking-confirmed-title" className="text-xl font-bold text-slate-900">
+              Booking Confirmed!
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Your seats for <span className="font-semibold text-slate-800">{confirmedBooking.event.name}</span> are locked in.
+            </p>
+
+            <div className="mt-5 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-left text-xs text-slate-600">
+              <div className="flex justify-between">
+                <span>Booking ID</span>
+                <span className="font-mono font-semibold text-slate-800">
+                  #{confirmedBooking.booking.id.slice(0, 8)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>Venue</span>
+                <span className="font-medium text-slate-800">{confirmedBooking.event.venue}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Date &amp; Time</span>
+                <span className="font-medium text-slate-800">
+                  {formatDateTime(confirmedBooking.event.dateTime)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>Tickets</span>
+                <span className="font-semibold text-slate-800 tabular-nums">
+                  {confirmedBooking.booking.tickets}
+                </span>
+              </div>
+              <div className="flex justify-between border-t border-slate-200 pt-2 text-sm font-bold text-slate-900">
+                <span>Total Paid</span>
+                <span className="tabular-nums">
+                  {formatPaise(confirmedBooking.booking.totalPricePaise)}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-center justify-center gap-3">
+              <Link
+                to="/bookings"
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+              >
+                View My Bookings
+              </Link>
+              <button
+                type="button"
+                onClick={() => setConfirmedBooking(null)}
+                className="rounded-lg bg-[#0D6E4E] px-5 py-2 text-sm font-semibold text-white hover:bg-[#0A5A40] transition-colors"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
