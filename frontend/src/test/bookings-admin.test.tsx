@@ -106,6 +106,14 @@ describe('MyBookingsPage', () => {
 
     await user.click(cancelButtons[0]!);
 
+    expect(await screen.findByText(/are you sure you want to cancel/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /yes, cancel booking/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toHaveTextContent(/booking cancelled/i);
+    });
+    await user.click(screen.getByRole('button', { name: /done/i }));
+
     await waitFor(() => {
       expect(screen.getByText('CANCELLED')).toBeInTheDocument();
     });

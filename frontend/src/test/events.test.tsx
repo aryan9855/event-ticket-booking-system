@@ -142,6 +142,8 @@ describe('EventsPage', () => {
     const qtyInput = await screen.findByLabelText(/number of tickets/i);
     await user.clear(qtyInput);
     await user.type(qtyInput, '2');
+    await user.click(screen.getByRole('button', { name: /review booking/i }));
+    expect(await screen.findByText(/are you sure you want to book/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /confirm booking/i }));
 
     await waitFor(() => {
