@@ -59,19 +59,25 @@ export function LoginPage() {
             instant cancellation.
           </p>
 
-          {/* 3-step timeline bar matching reference */}
-          <div className="rounded-xl border border-white/10 bg-white/5 px-5 py-4">
-            <div className="flex items-center justify-between gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#0D6E4E] ring-4 ring-[#0D6E4E]/30" />
-              <div className="h-px flex-1 bg-white/15" />
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-400 ring-4 ring-amber-400/20" />
-              <div className="h-px flex-1 bg-white/15" />
-              <span className="h-2.5 w-2.5 rounded-full bg-slate-400" />
-            </div>
-            <div className="mt-2.5 flex justify-between text-[11px] text-slate-400">
-              <span>1 · Browse events</span>
-              <span>2 · Lock seats</span>
-              <span>3 · Instant pass</span>
+          {/* 3-step timeline bar */}
+          <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-4">
+            <div className="relative grid grid-cols-3 text-center">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-[16.67%] right-[16.67%] top-1.5 h-px bg-white/15"
+              />
+              <div className="relative flex flex-col items-center gap-2.5">
+                <span className="h-3 w-3 rounded-full bg-[#0D6E4E] ring-4 ring-[#0D6E4E]/30" />
+                <span className="text-[11px] text-slate-300">1 · Browse events</span>
+              </div>
+              <div className="relative flex flex-col items-center gap-2.5">
+                <span className="h-3 w-3 rounded-full bg-amber-400 ring-4 ring-amber-400/20" />
+                <span className="text-[11px] text-slate-300">2 · Lock seats</span>
+              </div>
+              <div className="relative flex flex-col items-center gap-2.5">
+                <span className="h-3 w-3 rounded-full bg-slate-400 ring-4 ring-slate-400/20" />
+                <span className="text-[11px] text-slate-300">3 · Instant pass</span>
+              </div>
             </div>
           </div>
         </div>
