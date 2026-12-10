@@ -4,7 +4,7 @@ import { Prisma, type User } from '@prisma/client';
 import { env } from '../../config/env';
 import { AppError } from '../../shared/errors';
 import { AuthRepository } from './auth.repository';
-import type { RegisterInput } from './auth.validation';
+import type { LoginInput, RegisterInput } from './auth.validation';
 
 export interface PublicUser {
   id: string;
@@ -65,5 +65,20 @@ export class AuthService {
       }
       throw err;
     }
+  }
+
+  async login(input: LoginInput): Promise<AuthResult> {
+    const email = normalizeEmail(input.email);
+    const user = await this.authRepo.findByEmail(email);
+    if (!user) {
+      throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
+    }
+
+    const valid = await bcrypt.compare(input.password, user.passwordHash);
+    if (!valid) {
+      throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
+    }
+
+    return { token: signToken(user), user: toPublicUser(user) };
   }
 }
