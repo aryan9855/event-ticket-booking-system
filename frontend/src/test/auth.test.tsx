@@ -100,4 +100,31 @@ describe('Auth Pages', () => {
       expect(localStorage.getItem('stagepass_token')).toBe('new-jwt-456');
     });
   });
+
+  it('allows one-click Demo Member sign in without typing credentials', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        token: 'demo-jwt-789',
+        user: { id: 'u3', name: 'Demo Member', email: 'demo@eventbook.local', role: 'USER' },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <LoginPage />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole('button', { name: /demo member/i }));
+
+    await waitFor(() => {
+      expect(localStorage.getItem('stagepass_token')).toBe('demo-jwt-789');
+    });
+  });
 });
