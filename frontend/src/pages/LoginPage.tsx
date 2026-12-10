@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Ticket } from 'lucide-react';
+import { Sparkles, Ticket } from 'lucide-react';
 import { ApiClientError } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
@@ -27,70 +27,108 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-sm p-8">
-        <div className="flex items-center gap-2 text-indigo-600 mb-6">
-          <Ticket className="w-6 h-6" aria-hidden="true" />
-          <span className="text-xl font-bold tracking-tight text-slate-900">StagePass</span>
-        </div>
-        <h1 className="text-2xl font-bold text-slate-900 mb-1">Welcome back</h1>
-        <p className="text-sm text-slate-500 mb-6">Sign in to browse and book upcoming events.</p>
-
-        {error && (
+    <div className="min-h-[82vh] flex items-center justify-center px-4 py-10">
+      <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl md:grid-cols-2">
+        {/* Editorial showcase panel */}
+        <div className="relative hidden flex-col justify-between bg-slate-950 p-10 text-white md:flex">
           <div
-            role="alert"
-            className="mb-4 rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700"
-          >
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="login-email" className="block text-sm font-medium text-slate-700 mb-1">
-              Email
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            />
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,_var(--tw-gradient-stops))] from-indigo-500/30 via-fuchsia-500/15 to-transparent"
+          />
+          <div className="relative flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500">
+              <Ticket className="h-5 w-5 text-white" aria-hidden="true" />
+            </span>
+            <span className="text-xl font-bold tracking-tight">StagePass</span>
           </div>
 
-          <div>
-            <label htmlFor="login-password" className="block text-sm font-medium text-slate-700 mb-1">
-              Password
-            </label>
-            <input
-              id="login-password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            />
+          <div className="relative space-y-4">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-indigo-200">
+              <Sparkles className="h-3.5 w-3.5 text-fuchsia-300" aria-hidden="true" />
+              Front-row access
+            </span>
+            <h2 className="text-3xl font-extrabold leading-tight tracking-tight">
+              Discover. Reserve. Experience.
+            </h2>
+            <p className="text-sm text-slate-300">
+              Instant digital passes for concerts, tech conferences, sports, and theatre—backed by
+              real-time seat locking.
+            </p>
           </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-60"
-          >
-            {submitting ? 'Signing in...' : 'Sign In'}
-          </button>
-        </form>
+          <p className="relative text-xs text-slate-400">
+            Transparent INR pricing · Instant cancellation
+          </p>
+        </div>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Don&apos;t have an account?{' '}
-          <Link to="/register" className="font-semibold text-indigo-600 hover:text-indigo-700">
-            Create one
-          </Link>
-        </p>
+        {/* Form panel */}
+        <div className="p-8 sm:p-10">
+          <div className="flex items-center gap-2 text-indigo-600 mb-6 md:hidden">
+            <Ticket className="w-6 h-6" aria-hidden="true" />
+            <span className="text-xl font-bold tracking-tight text-slate-900">StagePass</span>
+          </div>
+          <h1 className="text-2xl font-bold text-slate-900 mb-1">Welcome back</h1>
+          <p className="text-sm text-slate-500 mb-6">Sign in to browse and book upcoming events.</p>
+
+          {error && (
+            <div
+              role="alert"
+              className="mb-4 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700"
+            >
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label htmlFor="login-email" className="block text-sm font-medium text-slate-700 mb-1">
+                Email
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="login-password"
+                className="block text-sm font-medium text-slate-700 mb-1"
+              >
+                Password
+              </label>
+              <input
+                id="login-password"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:from-indigo-700 hover:to-violet-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-60"
+            >
+              {submitting ? 'Signing in...' : 'Sign In'}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-slate-600">
+            Don&apos;t have an account?{' '}
+            <Link to="/register" className="font-semibold text-indigo-600 hover:text-indigo-700">
+              Create one
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );
