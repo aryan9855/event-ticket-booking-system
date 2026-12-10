@@ -199,7 +199,7 @@ describe('AdminPage', () => {
     const addSeatsInput = screen.getByLabelText(/add seats for existing event/i);
     await user.clear(addSeatsInput);
     await user.type(addSeatsInput, '25');
-    await user.click(screen.getByRole('button', { name: /add seats/i }));
+    await user.click(screen.getAllByRole('button', { name: /add seats/i })[0]!);
 
     await waitFor(() => {
       expect(screen.getByText(/45 seats/i)).toBeInTheDocument();
