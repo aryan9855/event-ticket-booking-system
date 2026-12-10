@@ -1,88 +1,117 @@
+import { Calendar, Clock, LayoutGrid, LogOut, ShieldCheck, Ticket } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { LogOut, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-export function Navbar() {
+const PAGE_TITLES: Record<string, string> = {
+  '/': 'Dashboard',
+  '/bookings': 'My Bookings',
+  '/admin': 'Admin Console',
+};
+
+function formatIstNow(): string {
+  return new Intl.DateTimeFormat('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Kolkata',
+  }).format(new Date());
+}
+
+export function Sidebar() {
   const { user, logout } = useAuth();
   const location = useLocation();
 
-  const navLinkClass = (path: string) =>
-    `px-3.5 py-1.5 rounded-full text-sm font-medium transition-all ${
+  if (!user) return null;
+
+  const linkClass = (path: string) =>
+    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
       location.pathname === path
-        ? 'bg-white/15 text-white shadow-sm ring-1 ring-white/20'
-        : 'text-slate-300 hover:text-white hover:bg-white/10'
+        ? 'bg-[#0D6E4E] text-white'
+        : 'text-slate-300 hover:bg-white/5 hover:text-white'
     }`;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/95 text-white backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
-        <Link to="/" className="group flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 shadow-md shadow-indigo-500/25 transition-transform group-hover:scale-105">
-            <Ticket className="h-5 w-5 text-white" aria-hidden="true" />
-          </span>
-          <div className="flex flex-col">
-            <span className="text-lg font-bold tracking-tight text-white leading-none">
+    <aside className="flex w-full flex-col justify-between bg-[#1B2023] text-slate-200 md:min-h-screen md:w-64 md:shrink-0">
+      <div>
+        {/* Brand */}
+        <div className="flex items-center gap-3 border-b border-white/10 px-5 py-4">
+          <span className="h-7 w-1.5 rounded-full bg-[#0D6E4E]" aria-hidden="true" />
+          <div>
+            <Link to="/" className="block text-base font-bold tracking-tight text-white">
               StagePass
-            </span>
-            <span className="text-[10px] font-medium uppercase tracking-widest text-indigo-300/80">
-              Live Access
-            </span>
+            </Link>
+            <span className="block text-xs text-slate-400">Event Booking Portal</span>
           </div>
-        </Link>
+        </div>
 
-        {user ? (
-          <nav aria-label="Main navigation" className="flex items-center gap-1.5 sm:gap-2.5">
-            <Link to="/" className={navLinkClass('/')}>
-              Events
+        {/* Navigation */}
+        <nav aria-label="Main navigation" className="space-y-1 p-3">
+          <Link to="/" className={linkClass('/')}>
+            <LayoutGrid className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Events
+          </Link>
+          <Link to="/bookings" className={linkClass('/bookings')}>
+            <Ticket className="h-4 w-4 shrink-0" aria-hidden="true" />
+            My Bookings
+          </Link>
+          {user.role === 'ADMIN' && (
+            <Link to="/admin" className={linkClass('/admin')}>
+              <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Admin Console
             </Link>
-            <Link to="/bookings" className={navLinkClass('/bookings')}>
-              My Bookings
-            </Link>
-            {user.role === 'ADMIN' && (
-              <Link to="/admin" className={navLinkClass('/admin')}>
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-fuchsia-300" aria-hidden="true" />
-                  Admin
-                </span>
-              </Link>
-            )}
-            <div className="hidden sm:flex items-center gap-2.5 pl-3 ml-1 border-l border-slate-800">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-300 ring-1 ring-slate-800">
-                <Sparkles className="h-3 w-3 text-indigo-400" aria-hidden="true" />
-                {user.name}
-              </span>
-              <button
-                type="button"
-                onClick={logout}
-                aria-label="Sign out"
-                className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
-              >
-                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                Sign out
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={logout}
-              aria-label="Sign out mobile"
-              className="sm:hidden rounded-full p-2 text-slate-300 hover:bg-white/10"
-            >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </nav>
-        ) : (
-          <nav aria-label="Auth navigation" className="flex items-center gap-2">
-            <Link to="/login" className={navLinkClass('/login')}>
-              Sign In
-            </Link>
-            <Link
-              to="/register"
-              className="rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500 px-4 py-1.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 hover:opacity-95 transition-opacity"
-            >
-              Register
-            </Link>
-          </nav>
-        )}
+          )}
+        </nav>
+      </div>
+
+      {/* User Footer */}
+      <div className="border-t border-white/10 p-4 space-y-3">
+        <div>
+          <span
+            className={`inline-block rounded px-2 py-0.5 text-[11px] font-semibold ${
+              user.role === 'ADMIN'
+                ? 'bg-amber-500/20 text-amber-300'
+                : 'bg-emerald-500/20 text-emerald-300'
+            }`}
+          >
+            {user.role === 'ADMIN' ? 'Administrator' : 'Member'}
+          </span>
+          <p className="mt-1.5 text-sm font-semibold text-white truncate">{user.name}</p>
+          <p className="text-xs text-slate-400 truncate">{user.email}</p>
+        </div>
+
+        <button
+          type="button"
+          onClick={logout}
+          aria-label="Sign out"
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-white/10 transition-colors"
+        >
+          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+          Sign out
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+export function TopBar() {
+  const { user } = useAuth();
+  const location = useLocation();
+  if (!user) return null;
+
+  const title = PAGE_TITLES[location.pathname] ?? 'StagePass';
+
+  return (
+    <header className="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-8">
+      <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+        <Calendar className="h-4 w-4 text-[#0D6E4E] md:hidden" aria-hidden="true" />
+        <span>{title}</span>
+      </div>
+      <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-[#0D6E4E]">
+        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Server IST: {formatIstNow()} IST</span>
       </div>
     </header>
   );
