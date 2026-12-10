@@ -145,9 +145,13 @@ describe('EventsPage', () => {
     await user.click(screen.getByRole('button', { name: /confirm booking/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/booking confirmed/i)).toBeInTheDocument();
+      const dialog = screen.getByRole('dialog');
+      expect(dialog).toHaveTextContent(/booking confirmed/i);
     });
     expect(screen.getByText(/8 seats left/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /done/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('calls /api/events/search with filters including rupees-to-paise conversion', async () => {
