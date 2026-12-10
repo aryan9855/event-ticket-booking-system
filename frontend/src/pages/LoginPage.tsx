@@ -26,6 +26,19 @@ export function LoginPage() {
     }
   }
 
+  async function handleDemoLogin(demoEmail: string, demoPassword: string) {
+    setError(null);
+    setSubmitting(true);
+    try {
+      await login(demoEmail, demoPassword);
+      navigate('/');
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Demo login unavailable');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
     <div className="grid min-h-screen md:grid-cols-2">
       {/* Left dark editorial panel */}
@@ -134,6 +147,30 @@ export function LoginPage() {
               Create one
             </Link>
           </p>
+
+          <div className="mt-6 border-t border-slate-200 pt-5">
+            <p className="mb-2.5 text-xs text-slate-500">
+              Quick Demo · Click a role to enter without signing up
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => void handleDemoLogin('demo@eventbook.local', 'DemoUser123!')}
+                className="rounded-lg border border-[#0D6E4E]/40 bg-emerald-50 px-3 py-2 text-xs font-semibold text-[#0D6E4E] hover:bg-emerald-100 disabled:opacity-60 transition-colors"
+              >
+                Demo Member
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => void handleDemoLogin('admin@eventbook.local', 'ChangeMe123!')}
+                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-60 transition-colors"
+              >
+                Demo Admin
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
