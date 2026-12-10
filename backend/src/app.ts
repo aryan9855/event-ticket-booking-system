@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env';
 import { prisma } from './db/prisma';
+import { createAuthRouter } from './features/auth/auth.routes';
 import { errorHandler } from './shared/errors';
 
 export function createApp() {
@@ -20,6 +21,8 @@ export function createApp() {
       next(err);
     }
   });
+
+  app.use('/api/auth', createAuthRouter());
 
   app.use((_req, res) => {
     res.status(404).json({
