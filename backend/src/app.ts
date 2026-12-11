@@ -14,8 +14,12 @@ import { errorHandler } from './shared/errors';
 export function createApp() {
   const app = express();
 
+  const allowedOrigins = env.CORS_ORIGIN.split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
   app.use(helmet());
-  app.use(cors({ origin: env.CORS_ORIGIN }));
+  app.use(cors({ origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins }));
   app.use(express.json());
 
   app.get('/api/health', async (_req, res, next) => {
