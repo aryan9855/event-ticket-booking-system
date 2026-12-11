@@ -17,9 +17,24 @@ export function createApp() {
   const allowedOrigins = env.CORS_ORIGIN.split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
+  const vercelPreviewPattern = /^https:\/\/event-ticket-booking-system-[a-z0-9-]+\.vercel\.app$/;
 
   app.use(helmet());
-  app.use(cors({ origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins }));
+  app.use(
+    cors({
+      origin(origin, callback) {
+        if (
+          !origin ||
+          allowedOrigins.includes(origin) ||
+          vercelPreviewPattern.test(origin)
+        ) {
+          callback(null, true);
+          return;
+        }
+        callback(new Error(`Origin ${origin} not allowed by CORS`));
+      },
+    }),
+  );
   app.use(express.json());
 
   app.get('/api/health', async (_req, res, next) => {
