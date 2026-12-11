@@ -10,6 +10,7 @@ node_modules/
 dist/
 build/
 coverage/
+*.tsbuildinfo
 
 # Prisma
 backend/prisma/*.db
